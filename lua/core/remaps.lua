@@ -29,46 +29,6 @@ map({ "n", "x" }, "<right>", "3l", { desc = "Right 3 symbols", remap = true })
 map({ "n", "x" }, "<C-u>", "<C-u>zz", { desc = "Page up centered", remap = true })
 map({ "n", "x" }, "<C-d>", "<C-d>zz", { desc = "Page down centered", remap = true })
 
--- splits
-map("n", "<C-h>", "<C-w>h", { desc = "Go to left split", remap = true })
-map("n", "<C-j>", "<C-w>j", { desc = "Go to lower split", remap = true })
-map("n", "<C-k>", "<C-w>k", { desc = "Go to upper split", remap = true })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to right split", remap = true })
-
-map("n", "<C-up>", "<cmd>resize +2<cr>", { desc = "Increase split height", remap = true })
-map("n", "<C-down>", "<cmd>resize -2<cr>", { desc = "Decrease split height", remap = true })
-map("n", "<C-left>", "<cmd>vertical resize +2<cr>", { desc = "Increase split width", remap = true })
-map("n", "<C-right>", "<cmd>vertical resize -2<cr>", { desc = "Decrease split width", remap = true })
-
-map("n", "<C-->", "<C-w>s", { desc = "Split horizontally", remap = true })
-map("n", "<C-\\>", "<C-w>v", { desc = "Split vertically", remap = true })
-map("n", "<C-q>", "<C-w>c", { desc = "Close split", remap = true })
-
--- buffers
-map("n", "<A-h>", "<cmd>bprevious<cr>", { desc = "Go to previous buffer" })
-map("n", "<A-l>", "<cmd>bnext<cr>", { desc = "Go to previous buffer" })
-
-map("n", "<A-q>", function()
-	Snacks.bufdelete()
-end, { desc = "Delete buffer" })
-map("n", "<A-o>", function()
-	Snacks.bufdelete.other()
-end, { desc = "Delete other buffers" })
-map("n", "<A-i>", function()
-	Snacks.bufdelete.invisible()
-end, { desc = "Delete invisible buffers" })
-map("n", "<A-d>", "<cmd>bd<cr>", { desc = "Delete buffer and window" })
-
--- tabs
-map("n", "<tab>f", "<cmd>tabfirst<cr>", { desc = "Go to first tab" })
-map("n", "<tab>l", "<cmd>tablast<cr>", { desc = "Go to last tab" })
-map("n", "<tab>h", "<cmd>tabprevious<cr>", { desc = "Go to previous tab" })
-map("n", "<tab>l", "<cmd>tabnext<cr>", { desc = "Go to next tab" })
-
-map("n", "<tab><tab>", "<cmd>tabnew<cr>", { desc = "New tab" })
-map("n", "<tab>q", "<cmd>tabclose<cr>", { desc = "Close tab" })
-map("n", "<tab>qo", "<cmd>tabonly<cr>", { desc = "Close other tabs" })
-
 -- selection
 map("x", "<", "<gv")
 map("x", ">", ">gv")
@@ -100,3 +60,60 @@ toggle.option("showtabline", { off = 0, on = vim.o.showtabline > 0 and vim.o.sho
 -- diagnostics
 toggle.diagnostics():map("<leader>tte")
 toggle.option("spell", { name = "Toggle spelling check" }):map("<leader>tts")
+
+-- splits
+map("n", "<C-h>", "<C-w>h", { desc = "Go to left split", remap = true })
+map("n", "<C-j>", "<C-w>j", { desc = "Go to lower split", remap = true })
+map("n", "<C-k>", "<C-w>k", { desc = "Go to upper split", remap = true })
+map("n", "<C-l>", "<C-w>l", { desc = "Go to right split", remap = true })
+
+map("n", "<C-up>", "<cmd>resize +2<cr>", { desc = "Increase split height", remap = true })
+map("n", "<C-down>", "<cmd>resize -2<cr>", { desc = "Decrease split height", remap = true })
+map("n", "<C-left>", "<cmd>vertical resize +2<cr>", { desc = "Increase split width", remap = true })
+map("n", "<C-right>", "<cmd>vertical resize -2<cr>", { desc = "Decrease split width", remap = true })
+
+map("n", "<C-->", "<C-w>s", { desc = "Split horizontally", remap = true })
+map("n", "<C-\\>", "<C-w>v", { desc = "Split vertically", remap = true })
+map("n", "<C-q>", "<C-w>c", { desc = "Close split", remap = true })
+
+-- buffers
+map("n", "<A-q>", function()
+	Snacks.bufdelete()
+end, { desc = "Delete buffer" })
+map("n", "<A-o>", function()
+	Snacks.bufdelete.other()
+end, { desc = "Delete other buffers" })
+map("n", "<A-i>", function()
+	Snacks.bufdelete.invisible()
+end, { desc = "Delete invisible buffers" })
+map("n", "<A-d>", "<cmd>bd<cr>", { desc = "Delete buffer and window" })
+
+-- tabs
+map("n", "<tab>1", "<cmd>tabfirst<cr>", { desc = "Go to first tab" })
+for tab = 2, 9 do
+	map("n", "<tab>" .. tab, function()
+		if tab <= vim.fn.tabpagenr("$") then
+			vim.cmd.tabnext(tab)
+		end
+	end, { desc = "Go to tab " .. tab })
+end
+map("n", "<tab>0", "<cmd>tablast<cr>", { desc = "Go to last tab" })
+
+map("n", "<tab>h", "<cmd>tabprevious<cr>", { desc = "Go to previous tab" })
+map("n", "<tab>l", "<cmd>tabnext<cr>", { desc = "Go to next tab" })
+map("n", "<tab>H", function()
+	local tab = vim.fn.tabpagenr()
+	if tab > 1 then
+		vim.cmd.tabmove(tab - 2)
+	end
+end, { desc = "Move tab to the left" })
+map("n", "<tab>L", function()
+	local tab = vim.fn.tabpagenr()
+	if tab < vim.fn.tabpagenr("$") then
+		vim.cmd.tabmove(tab + 1)
+	end
+end, { desc = "Move tab to the right" })
+
+map("n", "<tab><tab>", "<cmd>tabnew<cr>", { desc = "New tab" })
+map("n", "<tab>q", "<cmd>tabclose<cr>", { desc = "Close tab" })
+map("n", "<tab>qo", "<cmd>tabonly<cr>", { desc = "Close other tabs" })

@@ -1,4 +1,34 @@
-local opts = {}
+local function opts()
+	local actions = require("diffview.actions")
+	local function common()
+		return {
+			["<tab>"] = false,
+			["<s-tab>"] = false,
+			["<leader>b"] = false,
+			["g<C-x>"] = false,
+			{ "n", "]f", actions.select_next_entry, { desc = "Next file" } },
+			{ "n", "[f", actions.select_prev_entry, { desc = "Previous file" } },
+			{ "n", "<C-e>", actions.toggle_files, { desc = "Toggle file panel" } },
+			{ "n", "<C-S-l>", actions.cycle_layout, { desc = "Cycle layout" } },
+		}
+	end
+	local view = common()
+	view[#view + 1] = { "n", "]h", "]c", { desc = "Next diff hunk", remap = false } }
+	view[#view + 1] = { "n", "[h", "[c", { desc = "Previous diff hunk", remap = false } }
+	local file_panel, file_history_panel = common(), common()
+	for _, panel in ipairs({ file_panel, file_history_panel }) do
+		panel["X"] = false
+		panel["L"] = false
+		panel["<c-b>"] = false
+		panel["<c-f>"] = false
+		panel[#panel + 1] = { "n", "R", actions.restore_entry, { desc = "Restore file" } }
+		panel[#panel + 1] = { "n", "C", actions.open_commit_log, { desc = "Open commit log" } }
+		panel[#panel + 1] = { "n", "<C-j>", actions.scroll_view(0.25), { desc = "Scroll diff down" } }
+		panel[#panel + 1] = { "n", "<C-k>", actions.scroll_view(-0.25), { desc = "Scroll diff up" } }
+	end
+	file_panel[#file_panel + 1] = { "n", "<leader>R", actions.refresh_files, { desc = "Refresh file list" } }
+	return { keymaps = { view = view, file_panel = file_panel, file_history_panel = file_history_panel } }
+end
 
 local keys = {
 	{
@@ -112,11 +142,6 @@ local keys = {
 			})
 		end,
 		desc = "Git branch review (diff view)",
-	},
-	{
-		"<leader>gq",
-		"<cmd>DiffviewClose<cr>",
-		desc = "Close Git diff review",
 	},
 	{
 		"<leader>gh",

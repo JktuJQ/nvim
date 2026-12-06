@@ -9,6 +9,24 @@ local opts = {
 			backend = "zellij",
 		},
 		win = {
+			config = function(terminal)
+				local is_open = terminal.is_open
+				terminal.is_open = function(self)
+					if is_open(self) and vim.api.nvim_win_get_buf(self.win) == self.buf then
+						return true
+					end
+
+					-- Moving a split to a new tab creates a new window ID.
+					local wins = self.buf and vim.fn.win_findbuf(self.buf) or {}
+					if #wins > 0 then
+						self.win = wins[1]
+						vim.w[self.win].sidekick_cli = self.tool
+						vim.w[self.win].sidekick_session_id = self.id
+						return true
+					end
+					return false
+				end
+			end,
 			split = {
 				width = 0.3,
 			},
@@ -161,7 +179,14 @@ local keys = {
 	{
 		"<leader>asp",
 		function()
-			require("sidekick.cli").prompt({ focus = false })
+			local cli = require("sidekick.cli")
+			cli.prompt({
+				cb = function(_, text)
+					if text then
+						cli.send({ text = text, focus = false })
+					end
+				end,
+			})
 		end,
 		mode = "n",
 		desc = "Select and send prompt",

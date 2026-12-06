@@ -52,6 +52,12 @@ local opts = {
 
 local keys = {
 	{
+		"<leader>bf",
+		"<cmd>BufferLinePick<cr>",
+		mode = "n",
+		desc = "Pick Buffer",
+	},
+	{
 		"<leader>bp",
 		"<Cmd>BufferLineTogglePin<CR>",
 		mode = "n",
@@ -64,28 +70,10 @@ local keys = {
 		desc = "Delete non-pinned buffers",
 	},
 	{
-		"<leader>bdl",
-		"<Cmd>BufferLineCloseLeft<CR>",
-		mode = "n",
-		desc = "Delete buffers to the left",
-	},
-	{
-		"<leader>bdr",
-		"<Cmd>BufferLineCloseRight<CR>",
-		mode = "n",
-		desc = "Delete buffers to the right",
-	},
-	{
 		"<A-h>",
 		"<cmd>BufferLineCyclePrev<cr>",
 		mode = "n",
 		desc = "Go to previous buffer",
-	},
-	{
-		"<A-l>",
-		"<cmd>BufferLineCycleNext<cr>",
-		mode = "n",
-		desc = "Go to next buffer",
 	},
 	{
 		"<A-H>",
@@ -94,16 +82,28 @@ local keys = {
 		desc = "Move buffer to the left",
 	},
 	{
+		"<leader>bdh",
+		"<Cmd>BufferLineCloseLeft<CR>",
+		mode = "n",
+		desc = "Delete buffers to the left",
+	},
+	{
+		"<A-l>",
+		"<cmd>BufferLineCycleNext<cr>",
+		mode = "n",
+		desc = "Go to next buffer",
+	},
+	{
 		"<A-L>",
 		"<cmd>BufferLineMoveNext<cr>",
 		mode = "n",
 		desc = "Move buffer to the right",
 	},
 	{
-		"<leader>bf",
-		"<cmd>BufferLinePick<cr>",
+		"<leader>bdl",
+		"<Cmd>BufferLineCloseRight<CR>",
 		mode = "n",
-		desc = "Pick Buffer",
+		desc = "Delete buffers to the right",
 	},
 }
 
