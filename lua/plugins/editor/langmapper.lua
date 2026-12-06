@@ -49,6 +49,7 @@ return {
 	"Wansmer/langmapper.nvim",
 	lazy = false,
 	priority = 10000,
+
 	init = init,
 	opts = opts,
 	config = config,

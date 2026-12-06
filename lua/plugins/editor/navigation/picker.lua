@@ -4,6 +4,97 @@ local opts = {
         cwd_bonus = true,
         frecency = true,
     },
+    sources = {
+        keymaps = {
+            transform = function(item)
+                local desc = item.item and item.item.desc or ""
+                return not desc:find("LM %(translate ")
+                    and not desc:find("LM %(feedkeys ")
+                    and desc ~= "English input in Ex commands"
+            end,
+        },
+    },
+    actions = {
+        toggle_preview_fullscreen = function(picker)
+            local layout = picker.layout
+            if picker.preview_fullscreen then
+                local previous = picker.preview_fullscreen
+                picker.preview_fullscreen = nil
+                layout.opts.hidden = previous.hidden
+                layout.opts.fullscreen = previous.fullscreen
+                layout.opts.layout = previous.layout
+                layout:update()
+                picker:focus(previous.focus, { show = false })
+            else
+                local previous = {
+                    hidden = vim.deepcopy(layout.opts.hidden or {}),
+                    fullscreen = layout.opts.fullscreen,
+                    layout = vim.deepcopy(layout.opts.layout),
+                    focus = picker:current_win(),
+                }
+                picker:focus("preview", { show = true })
+                if not picker.preview.win:valid() then
+                    return
+                end
+                picker.preview_fullscreen = previous
+                local function find_preview(box)
+                    for _, child in ipairs(box) do
+                        if child.win == "preview" then
+                            return child
+                        elseif not child.win then
+                            local found = find_preview(child)
+                            if found then
+                                return found
+                            end
+                        end
+                    end
+                end
+                local preview = find_preview(layout.opts.layout)
+                if not preview then
+                    picker.preview_fullscreen = nil
+                    return
+                end
+                preview = vim.deepcopy(preview)
+                preview.width, preview.height = nil, nil
+                local root = layout.opts.layout
+                for i = #root, 1, -1 do
+                    root[i] = nil
+                end
+                root[1] = preview
+                layout.opts.hidden = { "input", "list" }
+                layout.opts.fullscreen = true
+                layout:update()
+                picker:focus("preview")
+            end
+        end,
+    },
+    win = {
+        input = {
+            keys = {
+                ["<C-l>"] = { "focus_preview", mode = { "n", "i" } },
+                ["<C-j>"] = { "focus_list", mode = { "n", "i" } },
+                ["<A-f>"] = { "toggle_maximize", mode = { "n", "i" } },
+                ["<A-S>"] = { "toggle_follow", mode = { "n", "i" } },
+                ["<A-z>"] = { "toggle_preview_fullscreen", mode = { "n", "i" } },
+            },
+        },
+        list = {
+            keys = {
+                ["<C-l>"] = "focus_preview",
+                ["<C-k>"] = "focus_input",
+                ["<A-f>"] = "toggle_maximize",
+                ["<A-S>"] = "toggle_follow",
+                ["<A-z>"] = "toggle_preview_fullscreen",
+            },
+        },
+        preview = {
+            keys = {
+                ["<C-h>"] = "focus_list",
+                ["<A-f>"] = "toggle_maximize",
+                ["<A-z>"] = "toggle_preview_fullscreen",
+            },
+        },
+    },
 }
 
 local keys = {
