@@ -10,10 +10,10 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 		"nvim-tree/nvim-web-devicons",
 
-		"saghen/blink.cmp",
 	},
 
-	lazy = false,
+	ft = { "markdown", "quarto", "rmd", "typst", "asciidoc" },
+	cmd = { "Markview" },
 
 	opts = opts,
 }

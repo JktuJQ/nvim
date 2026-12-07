@@ -31,15 +31,14 @@ local opts = {
 }
 
 return {
-	{
-		"saghen/blink.cmp",
-		dependencies = {
-			"rafamadriz/friendly-snippets",
-			"L3MON4D3/LuaSnip",
-		},
-		version = "1.*",
-
-		opts = opts,
-		opts_extend = { "sources.default" },
+	"saghen/blink.cmp",
+	version = "1.*",
+	event = "InsertEnter",
+	dependencies = {
+		"rafamadriz/friendly-snippets",
+		"L3MON4D3/LuaSnip",
 	},
+
+	opts = opts,
+	opts_extend = { "sources.default" },
 }

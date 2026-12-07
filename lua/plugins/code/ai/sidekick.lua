@@ -16,7 +16,6 @@ local opts = {
 						return true
 					end
 
-					-- Moving a split to a new tab creates a new window ID.
 					local wins = self.buf and vim.fn.win_findbuf(self.buf) or {}
 					if #wins > 0 then
 						self.win = wins[1]

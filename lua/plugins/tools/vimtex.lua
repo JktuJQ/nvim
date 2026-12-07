@@ -9,7 +9,9 @@ end
 return {
 	"lervag/vimtex",
     tag = "v2.17",
-	lazy = false,
+
+	ft = { "tex", "bib" },
+	cmd = { "VimtexInverseSearch" },
 
 	init = init,
 }

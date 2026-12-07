@@ -45,7 +45,6 @@ return {
 	dependencies = {
 		"nvim-neotest/nvim-nio",
 
-		"williamboman/mason.nvim",
 		"mfussenegger/nvim-dap",
 	},
 

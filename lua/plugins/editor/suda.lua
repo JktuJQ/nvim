@@ -9,5 +9,4 @@ return {
 	cmd = { "SudaRead", "SudaWrite" },
 
 	init = init,
-	keys = keys,
 }

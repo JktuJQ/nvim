@@ -1,3 +1,17 @@
+local init = function()
+	vim.api.nvim_create_autocmd("BufEnter", {
+		nested = true,
+		callback = function(args)
+			local path = vim.api.nvim_buf_get_name(args.buf)
+			if vim.fn.isdirectory(path) == 1 then
+				require("lazy").load({ plugins = { "oil.nvim" } })
+				require("oil").open(path)
+				return true
+			end
+		end,
+	})
+end
+
 local opts = {
 	skip_confirm_for_simple_edits = true,
 	view_options = {
@@ -41,10 +55,9 @@ return {
 	"stevearc/oil.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 
-	lazy = false,
-
 	cmd = { "Oil" },
 
+	init = init,
 	opts = opts,
 	keys = keys,
 }

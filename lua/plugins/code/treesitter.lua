@@ -433,7 +433,6 @@ return {
 		build = ":TSUpdate",
 		cmd = { "TSInstall", "TSUpdate" },
 
-		opts = treesitter_opts,
 		config = function()
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("TreesitterStart", {}),
@@ -451,9 +450,6 @@ return {
 		dependencies = {
 			"nvim-treesitter/nvim-treesitter",
 		},
-		lazy = false,
-
-		cmd = { "TSInstall", "TSUpdate" },
 
 		opts = treesitter_textobjects_opts,
 		keys = treesitter_textobjects_keys,

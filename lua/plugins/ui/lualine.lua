@@ -44,13 +44,13 @@ local opts = {
 						table.insert(parts, "No LSP")
 					end
 
-					local has_dap, dap = pcall(require, "dap")
-					if has_dap and dap.session() then
+					local dap = package.loaded.dap
+					if dap and dap.session() then
 						table.insert(parts, "󰑈 DAP")
 					end
 
-					local has_conform, conform = pcall(require, "conform")
-					if has_conform and ft and ft ~= "" then
+					local conform = package.loaded.conform
+					if conform and ft and ft ~= "" then
 						local formatters = conform.list_formatters_for_buffer()
 						if formatters and #formatters > 0 then
 							local first_formatter = nil
@@ -83,7 +83,7 @@ return {
 	"nvim-lualine/lualine.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 
-	event = "VimEnter",
+	event = "VeryLazy",
 
 	opts = opts,
 }

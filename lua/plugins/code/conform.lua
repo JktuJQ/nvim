@@ -1,38 +1,46 @@
+local formatters = {
+	stylua = { filetypes = { "lua" } },
+	["google-java-format"] = { filetypes = { "java" } },
+	nixfmt = { filetypes = { "nix" } },
+	black = { filetypes = { "python" } },
+	gofmt = { filetypes = { "go" } },
+	ktfmt = { filetypes = { "kotlin" } },
+	rustfmt = { filetypes = { "rust" } },
+	fourmolu = { filetypes = { "haskell" } },
+	clang_format = {
+		filetypes = { "c", "cpp" },
+		opts = { append_args = { "--style=file", "--fallback-style=LLVM" } },
+	},
+	shfmt = {
+		filetypes = { "sh" },
+		opts = { append_args = { "-i", "4" } },
+	},
+	prettier = { filetypes = { "javascript", "markdown", "json", "yaml" } },
+	trim_whitespace = { filetypes = { "*" } },
+}
+
+local formatters_by_ft, formatter_opts = {}, {}
+for name, formatter in pairs(formatters) do
+	for _, filetype in ipairs(formatter.filetypes) do
+		assert(not formatters_by_ft[filetype], "Multiple formatters for " .. filetype)
+		formatters_by_ft[filetype] = { name }
+	end
+	if formatter.opts then
+		formatter_opts[name] = formatter.opts
+	end
+end
+
 local opts = {
-	formatters_by_ft = {
-		lua = { "stylua" },
-		java = { "google-java-format" },
-		nix = { "nixfmt" },
-		python = { "black", "isort" },
-		javascript = { { "prettierd", "prettier" } },
-		go = { "goimports", "gofmt" },
-		kotlin = { "ktfmt" },
-		rust = { "rustfmt", lsp_format = "fallback" },
-		haskell = { "fourmolu" },
-		c = { "clang_format" },
-		cpp = { "clang_format" },
-		sh = { "shfmt" },
-		markdown = { "prettierd", "prettier" },
-		json = { "prettierd", "prettier" },
-		yaml = { "prettierd", "prettier" },
-		["*"] = { "trim_whitespace" },
-	},
+	formatters_by_ft = formatters_by_ft,
 	notify_on_error = true,
-	formatters = {
-		clang_format = {
-			append_args = { "--style=file", "--fallback-style=LLVM" },
-		},
-		shfmt = {
-			append_args = { "-i", "4" },
-		},
-	},
+	formatters = formatter_opts,
 }
 
 local keys = {
 	{
 		"<leader>cf",
 		function()
-			require("conform").format({ async = true, lsp_fallback = true })
+			require("conform").format({ async = true, lsp_format = "fallback" })
 		end,
 		mode = { "n", "v" },
 		desc = "Format buffer",
