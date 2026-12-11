@@ -21,17 +21,36 @@ local servers = {
 			},
 		},
 	},
-	nil_ls = {
+	nixd = {
 		settings = {
-			["nil"] = {
+			nixd = {
 				formatting = {
 					command = { "nixfmt" },
 				},
-				diagnostics = {
-					ignored = { "unused_binding", "unused_with" },
-				},
 			},
 		},
+		before_init = function(_, config)
+			local root = config.root_dir
+			if not root or not vim.uv.fs_stat(vim.fs.joinpath(root, "flake.nix")) then
+				return
+			end
+
+			local inputs = "(builtins.getFlake " .. vim.json.encode(root) .. ").inputs"
+			local pkgs = "(inputs.nixpkgs.legacyPackages.${builtins.currentSystem} or (import <nixpkgs> {}))"
+			config.settings = vim.deepcopy(config.settings)
+			config.settings.nixd.nixpkgs = {
+				expr = "let inputs = " .. inputs .. "; in " .. pkgs,
+			}
+			config.settings.nixd.options = {
+				home_manager = {
+					expr = "let inputs = "
+						.. inputs
+						.. "; in if inputs ? home-manager then (inputs.home-manager.lib.homeManagerConfiguration { pkgs = "
+						.. pkgs
+						.. "; modules = []; }).options else {}",
+				},
+			}
+		end,
 	},
 	basedpyright = {
 		settings = {
